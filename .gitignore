@@ -1,0 +1,68 @@
+# =========================
+# OS
+# =========================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# =========================
+# IDE / Editor
+# =========================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# =========================
+# Java / Maven (CarManagement)
+# =========================
+**/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
+
+# =========================
+# Node / Vue (client, vue-admin)
+# =========================
+**/node_modules/
+**/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.eslintcache
+
+# =========================
+# Runtime / local generated files
+# =========================
+# 用户下单生成的合同，不应入库
+client/contract/*.docx
+vue-admin/public/*
+!vue-admin/public/.gitkeep
+
+# 本地环境配置（如有）
+.env
+.env.*
+!.env.example
+
+# =========================
+# Logs & temp
+# =========================
+logs/
+*.log
+tmp/
+temp/
