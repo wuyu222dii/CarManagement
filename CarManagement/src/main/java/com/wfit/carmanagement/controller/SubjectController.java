@@ -2,7 +2,7 @@ package com.wfit.carmanagement.controller;
 
 import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.event.AnalysisEventListener;
-import com.wfit.carmanagement.annotate.SkipLoginValidation;
+import com.wfit.carmanagement.annotate.RequireAdmin;
 import com.wfit.carmanagement.domain.Result;
 import com.wfit.carmanagement.domain.pojo.Subject;
 import com.wfit.carmanagement.service.SubjectService;
@@ -17,11 +17,11 @@ import java.io.InputStream;
 import java.util.Collections;
 import java.util.List;
 
-import static com.wfit.carmanagement.utils.FilterUtils.filterByNonNullFields;
+import static com.wfit.carmanagement.utils.QueryHelper.buildWrapper;
 
 @RequestMapping("/subject")
 @RestController
-@SkipLoginValidation
+@RequireAdmin
 public class SubjectController {
 
     @Autowired
@@ -29,7 +29,7 @@ public class SubjectController {
 
     @GetMapping("/list")
     public Result list(Subject data){
-        List<Subject> datas = filterByNonNullFields(subjectService.list(), data);
+        List<Subject> datas = subjectService.list(buildWrapper(data, Subject.class));
         Collections.reverse(datas);
         return Result.success(datas);
     }
@@ -51,7 +51,7 @@ public class SubjectController {
 
     @GetMapping("/export")
     public Result exportExcel(HttpServletResponse response,Subject data) throws IOException {
-        List<Subject> datas = filterByNonNullFields(subjectService.list(), data);
+        List<Subject> datas = subjectService.list(buildWrapper(data, Subject.class));
         // 使用通用的导出方法
         Utils.exportExcel(response, datas, Subject.class, "export.xlsx");
         return Result.success();

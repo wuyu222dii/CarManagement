@@ -1,17 +1,17 @@
 import request from '@/util/request'
 
-export function list(status) {
+export function list(params) {
   return request({
     url: '/order/orderList',
     method: 'get',
-    params: status
+    params
   })
 }
 
 export function changeStatus(data) {
   return request({
-    url: '/order/changeStatus',
+    url: '/order/userChangeStatus',
     method: 'post',
-    data: data
+    data
   })
 }

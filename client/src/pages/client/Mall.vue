@@ -159,7 +159,7 @@ export default {
     document.addEventListener('scroll', this.watchScrollTop, false);
   },
 
-  beforeDestroyed() {
+  beforeDestroy() {
     document.removeEventListener('scroll', this.watchScrollTop, false);
   }
 }

@@ -130,9 +130,7 @@
         </template>
 
         <template v-if="active == 1">
-          <vue-office-docx
-           :src="fileSrc"
-       />
+          <DocxPreview v-if="fileSrc" :src="fileSrc" />
         </template>
         
       <template  v-if="active == 2">
@@ -175,9 +173,8 @@ import {queryById} from '../../api/carInfo';
 import {buy,generateContract} from '../../api/orderInfo';
 import {myAddress} from '../../api/address';
 import {getCommentByCarId, submitComment} from '../../api/comment';
-import VueOfficeDocx from '@vue-office/docx'
-import {subsudyList} from "../../api/subsidy";
-
+import {subsidyList} from "../../api/subsidy";
+import DocxPreview from '../../components/DocxPreview';
 
 export default {
   name: 'GoodsDetail',
@@ -185,7 +182,7 @@ export default {
     NumberInput,
     Radio,
     GoodsItem,
-    VueOfficeDocx
+    DocxPreview
   },
   computed: {
     id() {
@@ -245,7 +242,7 @@ export default {
 
   methods: {
     getSubsudy(){
-      subsudyList().then((res) =>{
+      subsidyList().then((res) =>{
         this.contryPrice = res.data.length > 0 ? res.data[0].money : 0;
       }).catch((e) => {
           alert(e);

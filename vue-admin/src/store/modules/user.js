@@ -1,4 +1,4 @@
-import {login, logout} from '@/api/admin'
+import {login} from '@/api/admin'
 import {getToken, setToken, removeToken} from '@/utils/auth'
 import {resetRouter} from '@/router'
 
@@ -48,16 +48,14 @@ const actions = {
 
 
   // user logout
-  logout({commit, state}) {
-    return new Promise((resolve, reject) => {
-      logout(state.token).then(() => {
-        removeToken() // must remove  token  first
-        resetRouter()
-        commit('RESET_STATE')
-        resolve()
-      }).catch(error => {
-        reject(error)
-      })
+  logout({commit}) {
+    return new Promise((resolve) => {
+      removeToken()
+      localStorage.removeItem('username')
+      localStorage.removeItem('userImg')
+      resetRouter()
+      commit('RESET_STATE')
+      resolve()
     })
   },
 

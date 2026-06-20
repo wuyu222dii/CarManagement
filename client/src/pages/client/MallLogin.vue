@@ -20,14 +20,7 @@
           <input ref="username" type="text" placeholder="用户名"/>
           <input ref="password" type="password" placeholder="密码"/>
           <input ref="phone" type="text" placeholder="手机号"/>
-          <el-upload
-            class="upload-demo"
-            :headers="headers"
-            :show-file-list="false"
-            :on-success="handleAvatarSuccess"
-            action="/api/common/upload">
-            <el-button size="small" type="primary" plain>上传头像</el-button>
-          </el-upload>
+          <p class="avatar-tip">头像可在登录后于个人中心上传</p>
           <button class="primary-btn" @click="signup">注册</button>
         </div>
       </div>
@@ -38,9 +31,7 @@
 <script>
 import {mapMutations} from 'vuex'
 import {getClientSize} from '../../util/util';
-import {signup} from '../../api/client';
 import {login, register} from '../../api/user';
-import {getToken} from "../../util/auth";
 
 export default {
   name: 'ClientLogin',
@@ -55,17 +46,10 @@ export default {
   data() {
     return {
       userImg: "",
-      headers: {
-        Authorization: getToken(),
-      },
       curIndex: 0
     }
   },
   methods: {
-    handleAvatarSuccess(res) {
-      this.userImg = res.msg;
-      this.$message({message: "上传成功", type: 'success'});
-    },
     ...mapMutations({
       setClientName: 'SET_CLIENT_NAME',
       setClientToken: 'SET_CLIENT_TOKEN'
@@ -198,6 +182,12 @@ export default {
 
   .upload-demo {
     margin-bottom: 12px;
+  }
+
+  .avatar-tip {
+    font-size: 12px;
+    color: @fontDefaultColor;
+    margin: 0 0 12px;
   }
 
   .primary-btn {

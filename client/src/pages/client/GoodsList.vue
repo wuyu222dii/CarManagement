@@ -18,7 +18,6 @@
 </template>
 
 <script>
-import {getGoodsList, searchGoods} from '../../api/client';
 import {queryByCarId} from '../../api/carInfo';
 import GoodsItem from '../../components/GoodsItem';
 
@@ -29,60 +28,35 @@ export default {
   },
   computed: {
     isSearchPage() {
-      return Number(this.typeId) === 0 ? true : false;
+      return Number(this.typeId) === 0;
     },
     typeId() {
       return this.$route.params.typeId || 0;
-    },
-    keyword() {
-      return this.$route.params.keyword || '';
     },
     sortedList() {
       let temList = this.goodsList.slice();
       if (this.sortMode === 0) {
         return temList;
       } else if (this.sortMode === 1) {
-        return temList.sort((a, b) => {
-          return a.price - b.price;
-        })
+        return temList.sort((a, b) => a.price - b.price);
       } else if (this.sortMode === 2) {
-        return temList.sort((a, b) => {
-          return b.price - a.price;
-        })
+        return temList.sort((a, b) => b.price - a.price);
       }
+      return temList;
     }
   },
   data() {
     return {
       goodsList: [],
-      sortMode: 0,//0默认，1价格升序，2价格降序
+      sortMode: 0,
     }
   },
 
   methods: {
     queryByCarIdFunc(typeId) {
       queryByCarId(typeId).then((response) => {
-        console.log(response);
         this.goodsList = response.data;
       })
-    },
-    getGoodsList(typeId) {
-      const res = getGoodsList(typeId);
-      res.then((data) => {
-        this.goodsList = data;
-      })
-        .catch((e) => {
-          alert(e);
-        })
-    },
-    searchGoods(keyword) {
-      const res = searchGoods(keyword);
-      res.then((data) => {
-        this.goodsList = data;
-      })
-        .catch((e) => {
-          alert(e);
-        })
     },
     changeSortMode(mode) {
       if (mode === 3) {
@@ -94,24 +68,16 @@ export default {
   },
 
   mounted() {
-    //类别页
     if (!this.isSearchPage) {
       this.queryByCarIdFunc(this.typeId);
     }
-    // //搜索结果页
-    // else {
-    //   this.searchGoods(this.keyword);
-    // }
-
   },
 
   watch: {
-    $route(to, from) {
+    $route() {
       this.sortMode = 0;
       if (!this.isSearchPage) {
         this.queryByCarIdFunc(this.typeId);
-      } else {
-        //this.queryByCarIdFunc(to.params.keyword);
       }
     }
   }

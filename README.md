@@ -16,8 +16,8 @@
 ```
 CarManagementSystem/
 ├── CarManagement/          # 后端 Spring Boot 服务
-├── client/                 # 用户端商城（端口 8082）
-├── vue-admin/              # 管理后台（端口 8081）
+├── client/                 # 用户端商城（端口 8082，仅用户端）
+├── vue-admin/              # 管理后台（端口 8081，正式管理端）
 └── README.md
 ```
 
@@ -38,14 +38,24 @@ CREATE DATABASE car_sql DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci
 
 2. 导入业务表结构与初始数据（如有 SQL 脚本，请导入到 `car_sql`）。
 
-3. 修改后端数据库连接，编辑 `CarManagement/src/main/resources/application.yml`：
+   全新环境可启用 Flyway 自动建表（`prod` profile 默认开启），或手动执行 `CarManagement/src/main/resources/db/migration/` 下的脚本。
+
+   默认管理员账号：`admin` / `111111`（首次登录后密码自动升级为 BCrypt）
+
+3. 修改后端数据库连接，可复制根目录 `.env.example` 为 `.env` 并设置环境变量，或直接编辑 `CarManagement/src/main/resources/application-dev.yml`：
 
 ```yaml
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/car_sql?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
-    username: root
     password: 你的密码
+```
+
+也可通过环境变量注入（推荐生产环境）：
+
+```bash
+export DB_PASSWORD=你的密码
+export JWT_SECRET=至少32字符的随机密钥
+export SPRING_PROFILES_ACTIVE=dev
 ```
 
 ## 本地文件路径配置
@@ -84,7 +94,8 @@ npm run dev
 
 访问：`http://localhost:8082`
 
-> 开发环境下 `/api` 会代理到 `http://localhost:8080`。
+> 开发环境下 `/api` 会代理到 `http://localhost:8080`。  
+> 管理后台请使用独立的 `vue-admin`（8081），`client` 内不再包含遗留 admin 入口。
 
 ### 3. 启动管理后台（端口 8081）
 
@@ -125,13 +136,27 @@ npm run dev
 - 文件上传、合同生成（poi-tl）
 - 定时任务（订单相关）
 
+## Docker 部署（可选）
+
+```bash
+# 复制并编辑环境变量
+cp .env.example .env
+
+# 启动 MySQL + 后端
+docker compose up -d
+```
+
+## CI
+
+推送至 `main`/`master` 分支时，GitHub Actions 会自动构建后端、vue-admin 与 client。
+
 ## 构建部署
 
 ```bash
 # 后端打包
-cd CarManagement && mvn clean package -DskipTests
+cd CarManagement && mvn clean package
 
-# 用户端构建
+# 用户端构建（已修复 ES6 压缩问题）
 cd client && npm run build
 
 # 管理端构建

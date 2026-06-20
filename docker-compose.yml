@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: car_management_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-Wuyujian}
+      MYSQL_DATABASE: ${DB_NAME:-car_sql}
+      TZ: Asia/Shanghai
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  backend:
+    build:
+      context: ./CarManagement
+      dockerfile: Dockerfile
+    container_name: car_management_backend
+    restart: unless-stopped
+    depends_on:
+      - mysql
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-car_sql}
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-Wuyujian}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-min-32-chars!!}
+      FILE_UPLOAD_PATH: /app/uploads/
+      FILE_CONTRACT_PATH: /app/contracts/
+      FILE_BASE_URL: http://localhost:8081/
+    ports:
+      - "8080:8080"
+    volumes:
+      - upload_data:/app/uploads
+      - contract_data:/app/contracts
+
+volumes:
+  mysql_data:
+  upload_data:
+  contract_data:

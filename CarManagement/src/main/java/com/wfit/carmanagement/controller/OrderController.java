@@ -3,6 +3,7 @@ package com.wfit.carmanagement.controller;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+import com.wfit.carmanagement.annotate.RequireAdmin;
 import com.wfit.carmanagement.domain.Result;
 import com.wfit.carmanagement.domain.TokenThreadLocal;
 import com.wfit.carmanagement.domain.pojo.*;
@@ -15,8 +16,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import static com.wfit.carmanagement.utils.FilterUtils.filterByNonNullFields;
 
 @RestController
 @RequestMapping("/order")
@@ -34,17 +33,23 @@ public class OrderController {
     @Autowired
     private CarInfoService carInfoService;
 
+    @Autowired
+    private OrderApplicationService orderApplicationService;
 
+
+    @RequireAdmin
     @PostMapping
     public Result add(@RequestBody Order order) {
         return Result.success(orderService.save(order));
     }
 
+    @RequireAdmin
     @PutMapping
     public Result update(@RequestBody Order order) {
         return Result.success(orderService.updateById(order));
     }
 
+    @RequireAdmin
     @DeleteMapping("/{id}")
     public Result delete(@PathVariable("id") Long id) {
         OrderInfo orderInfo = new OrderInfo();
@@ -53,11 +58,13 @@ public class OrderController {
         return Result.success(orderService.removeById(id));
     }
 
+    @RequireAdmin
     @GetMapping("/{id}")
     public Result queryUserById(@PathVariable("id") Long id) {
         return Result.success(orderService.getById(id));
     }
 
+    @RequireAdmin
     @GetMapping("/list")
     public Result queryUser(String status) {
         QueryWrapper<Order> wrapper = new QueryWrapper<>();
@@ -97,34 +104,16 @@ public class OrderController {
         return Result.success(orderVOS);
     }
 
+    @RequireAdmin
     @PostMapping("/changeStatus")
-    public Result changeStatus(@RequestBody Order order){
-        Order old = orderService.getById(order.getId());
-        if(order.getStatus().equals("已发货")){
-         if(!old.getStatus().equals("已支付")){
-             return Result.error("修改状态异常");
-         }
-        }
-        if(order.getStatus().equals("已支付")){
-            if(!old.getStatus().equals("待支付")){
-                return Result.error("修改状态异常");
-            }
-            old.setPayTime(new Date());
-        }
-        old.setStatus(order.getStatus());
-        boolean flag = orderService.updateById(old);
-        if(flag){
-            //查询carInfoId
-            LambdaQueryWrapper<OrderInfo> lambdaQueryWrapper = new LambdaQueryWrapper<>();
-            lambdaQueryWrapper.eq(OrderInfo::getOrderId,order.getId());
-            OrderInfo info = orderInfoService.getOne(lambdaQueryWrapper);
-            if(StringUtils.checkValNotNull(info)){
-                CarInfo carInfo = carInfoService.getById(info.getCarInfoId());
-                carInfo.setCount(carInfo.getCount() - 1);
-                flag = carInfoService.updateById(carInfo);
-            }
-        }
-        return Result.success(flag);
+    public Result changeStatus(@RequestBody Order order) {
+        return Result.success(orderApplicationService.changeStatus(order.getId(), order.getStatus()));
+    }
+
+    @PostMapping("/userChangeStatus")
+    public Result userChangeStatus(@RequestBody Order order) {
+        return Result.success(orderApplicationService.userChangeStatus(
+                order.getId(), order.getStatus(), TokenThreadLocal.getUserId()));
     }
 
 
@@ -144,6 +133,7 @@ public class OrderController {
 //        return Result.success(orderVO);
 //    }
 
+    @RequireAdmin
     @PostMapping("/query")
     public Result query(@RequestBody OrderVO query){
         if(query.getStatus().equals("全部订单")){

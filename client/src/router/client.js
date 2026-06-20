@@ -7,12 +7,13 @@ import Mall from '@/pages/client/Mall';
 import MallShow from '@/pages/client/MallShow';
 import MallIndex from '@/pages/client/MallIndex';
 import MallLogin from '@/pages/client/MallLogin';
-import GoodsDetail from '@/pages/client/GoodsDetail';
 import GoodsList from '@/pages/client/GoodsList';
 import Personal from '@/pages/client/Personal';
-import MyOrder from '@/pages/client/MyOrder';
 import MyData from '@/pages/client/MyData';
 import ErrorPage from '@/pages/ErrorPage';
+
+const GoodsDetail = () => import('@/pages/client/GoodsDetail');
+const MyOrder = () => import('@/pages/client/MyOrder');
 
 Vue.use(Router);
 

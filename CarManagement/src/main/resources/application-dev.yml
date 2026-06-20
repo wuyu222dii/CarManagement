@@ -1,0 +1,15 @@
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+spring:
+  datasource:
+    password: ${DB_PASSWORD:Wuyujian}
+  flyway:
+    enabled: false
+
+file:
+  upload:
+    path: ${FILE_UPLOAD_PATH:/Users/harry/Desktop/CarManagement/CarManagementSystem/vue-admin/public/}
+    docxpath: ${FILE_CONTRACT_PATH:/Users/harry/Desktop/CarManagement/CarManagementSystem/client/contract/}
+    base-url: ${FILE_BASE_URL:http://localhost:8081/}

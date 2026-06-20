@@ -106,7 +106,7 @@ export default {
     handleQuery() {
       query(this.queryParams).then((response) => {
         this.data = response.data;
-        this.total = 0 | response.data.length;
+        this.total = response.data.length;
       });
     },
     handleAdd() {
@@ -163,7 +163,7 @@ export default {
     list() {
       list().then((response) => {
         this.data = response.data;
-        this.total = 0 | response.data.length;
+        this.total = response.data.length;
       });
     },
   },

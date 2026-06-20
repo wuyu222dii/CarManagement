@@ -12,7 +12,6 @@ module.exports = {
   context: path.resolve(__dirname, '../'),
   entry: {
     app: './src/main.js',
-    admin: './src/admin.js',
   },
   output: {
     path: config.build.assetsRoot,
@@ -22,7 +21,7 @@ module.exports = {
       : config.dev.assetsPublicPath
   },
   resolve: {
-    extensions: ['.js', '.vue', '.json'],
+    extensions: ['.mjs', '.js', '.vue', '.json'],
     alias: {
       'vue$': 'vue/dist/vue.esm.js',
       '@': resolve('src'),
@@ -36,9 +35,22 @@ module.exports = {
         options: vueLoaderConfig
       },
       {
+        test: /\.mjs$/,
+        loader: 'babel-loader',
+        include: [
+          resolve('node_modules/vue-demi'),
+          resolve('node_modules/@vue-office')
+        ]
+      },
+      {
         test: /\.js$/,
         loader: 'babel-loader',
-        include: [resolve('src'), resolve('test')]
+        include: [
+          resolve('src'),
+          resolve('test'),
+          resolve('node_modules/@vue-office'),
+          resolve('node_modules/vue-demi')
+        ]
       },
       {
         test: /\.(png|jpe?g|gif|svg)(\?.*)?$/,

@@ -10,7 +10,8 @@ const mutations = {
   [types.ADMIN_LOGOUT]: (state) => {
     state.adminToken = null;
     state.adminName = '';
-    localStorage.removeItem('adminToken', 'adminName');
+    localStorage.removeItem('adminToken');
+    localStorage.removeItem('adminName');
   },
   [types.SET_ADMIN_NAME]: (state, name) => {
     state.adminName = name;
@@ -29,7 +30,8 @@ const mutations = {
   [types.CLIENT_LOGOUT]: (state) => {
     state.clientToken = null;
     state.clientName = '';
-    localStorage.removeItem('clientToken', 'clientName');
+    localStorage.removeItem('clientToken');
+    localStorage.removeItem('clientName');
   },
 }
 

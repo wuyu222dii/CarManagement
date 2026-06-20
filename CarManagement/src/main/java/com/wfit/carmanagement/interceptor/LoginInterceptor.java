@@ -1,10 +1,13 @@
 package com.wfit.carmanagement.interceptor;
 
-import com.alibaba.fastjson.JSON;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.wfit.carmanagement.annotate.RequireAdmin;
 import com.wfit.carmanagement.annotate.SkipLoginValidation;
 import com.wfit.carmanagement.domain.Result;
 import com.wfit.carmanagement.domain.TokenThreadLocal;
+import com.wfit.carmanagement.utils.JwtUtil;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
@@ -15,9 +18,6 @@ import javax.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.List;
 
-import static com.wfit.carmanagement.utils.JwtUtil.getClaim;
-import static com.wfit.carmanagement.utils.JwtUtil.isTokenValid;
-
 @Slf4j
 @Component
 public class LoginInterceptor implements HandlerInterceptor {
@@ -26,7 +26,6 @@ public class LoginInterceptor implements HandlerInterceptor {
             "/api/users/login",
             "/api/admin/login",
             "/api/users/register",
-            "/api/common/upload",
             "/api/contract",
             "/api/swagger-ui",
             "/api/swagger-ui/",
@@ -34,6 +33,12 @@ public class LoginInterceptor implements HandlerInterceptor {
             "/api/swagger-resources",
             "/api/webjars"
     );
+
+    @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
@@ -56,20 +61,31 @@ public class LoginInterceptor implements HandlerInterceptor {
             token = token.substring(7);
         }
 
-        if (token == null || !isTokenValid(token)) {
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.setContentType("application/json;charset=UTF-8");
-            try {
-                response.getWriter().write(JSON.toJSONString(Result.error(401, "login error.")));
-            } catch (Exception e) {
-                log.error("write auth response failed", e);
-            }
+        if (token == null || !jwtUtil.isTokenValid(token)) {
+            writeJson(response, HttpServletResponse.SC_UNAUTHORIZED,
+                    Result.error(401, "未登录或登录已过期"));
             return false;
         }
 
-        Object userIdClaim = getClaim(token, "userId");
+        Object userIdClaim = jwtUtil.getClaim(token, "userId");
         if (userIdClaim instanceof Number) {
             TokenThreadLocal.setUserId(((Number) userIdClaim).longValue());
+        }
+
+        Object roleClaim = jwtUtil.getClaim(token, "role");
+        if (roleClaim != null) {
+            TokenThreadLocal.setRole(String.valueOf(roleClaim));
+        }
+
+        if (handler instanceof HandlerMethod) {
+            HandlerMethod handlerMethod = (HandlerMethod) handler;
+            boolean requireAdmin = handlerMethod.getBeanType().isAnnotationPresent(RequireAdmin.class)
+                    || handlerMethod.hasMethodAnnotation(RequireAdmin.class);
+            if (requireAdmin && !"admin".equals(TokenThreadLocal.getRole())) {
+                writeJson(response, HttpServletResponse.SC_FORBIDDEN,
+                        Result.error(403, "无管理员权限"));
+                return false;
+            }
         }
 
         return true;
@@ -84,7 +100,17 @@ public class LoginInterceptor implements HandlerInterceptor {
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
                                 Object handler, Exception ex) {
-        TokenThreadLocal.removeUserId();
+        TokenThreadLocal.clear();
+    }
+
+    private void writeJson(HttpServletResponse response, int status, Result result) {
+        response.setStatus(status);
+        response.setContentType("application/json;charset=UTF-8");
+        try {
+            response.getWriter().write(objectMapper.writeValueAsString(result));
+        } catch (Exception e) {
+            log.error("write auth response failed", e);
+        }
     }
 
     private boolean isWhiteListed(String path) {

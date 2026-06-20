@@ -1,6 +1,6 @@
 import request from '@/util/request'
 
-export function subsudyList() {
+export function subsidyList() {
   return request({
     url: '/subsidy/list',
     method: 'get'
@@ -21,7 +21,6 @@ export function del(id) {
     method: 'delete'
   })
 }
-
 
 export function query(data) {
   return request({

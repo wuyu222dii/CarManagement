@@ -13,11 +13,14 @@ Desktop.ini
 # =========================
 # IDE / Editor
 # =========================
-.idea/
+**/.idea/
+**/*.iml
 *.iml
 *.ipr
 *.iws
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 *.swp
 *.swo
 *~

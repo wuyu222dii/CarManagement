@@ -2,6 +2,8 @@ package com.wfit.carmanagement.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.StringUtils;
+import com.wfit.carmanagement.annotate.RequireAdmin;
+import com.wfit.carmanagement.annotate.SkipLoginValidation;
 import com.wfit.carmanagement.domain.Result;
 import com.wfit.carmanagement.domain.TokenThreadLocal;
 import com.wfit.carmanagement.domain.pojo.CarInfo;
@@ -20,7 +22,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import static com.wfit.carmanagement.utils.FilterUtils.filterByNonNullFields;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 
 @RestController
 @RequestMapping("/comment")
@@ -34,22 +36,26 @@ public class CommentController {
     @Autowired
     private CarInfoService carInfoService;
 
+    @RequireAdmin
     @PostMapping
     public Result add(@RequestBody Comment comment) {
         comment.setCreateTime(new Date());
         return Result.success(commentService.save(comment));
     }
 
+    @RequireAdmin
     @PutMapping
     public Result update(@RequestBody Comment comment) {
         return Result.success(commentService.updateById(comment));
     }
 
+    @RequireAdmin
     @DeleteMapping("/{id}")
     public Result delete(@PathVariable Long id) {
         return Result.success(commentService.removeById(id));
     }
 
+    @RequireAdmin
     @GetMapping("/list")
     public Result list() {
         List<CommentVO> commentVOS = new ArrayList<>();
@@ -83,6 +89,7 @@ public class CommentController {
     }
 
 
+    @SkipLoginValidation
     @GetMapping("/getCommentByCarId/{id}")
     public Result getCommentByCarId(@PathVariable("id") Long id) {
         List<CommentVO> commentVOS = new ArrayList<>();
@@ -103,28 +110,35 @@ public class CommentController {
         return Result.success(commentVOS);
     }
 
+    @RequireAdmin
     @GetMapping("/{id}")
     public Result queryById(@PathVariable Long id) {
         return Result.success(commentService.getById(id));
     }
 
+    @RequireAdmin
     @PostMapping("/query")
-    public Result query(@RequestBody CommentVO query){
-        List<CommentVO> commentVOS = new ArrayList<>();
-        List<Comment> comments = commentService.list();
+    public Result query(@RequestBody CommentVO query) {
+        LambdaQueryWrapper<Comment> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(query.getCarInfoId() != null, Comment::getCarInfoId, query.getCarInfoId());
+        wrapper.eq(query.getUserId() != null, Comment::getUserId, query.getUserId());
+        List<Comment> comments = commentService.list(wrapper);
         comments.sort((o1, o2) -> o2.getId().compareTo(o1.getId()));
 
-        for(Comment comment:comments){
+        List<CommentVO> commentVOS = new ArrayList<>();
+        for (Comment comment : comments) {
             User user = userService.getById(comment.getUserId());
             CommentVO commentVO = new CommentVO();
             CarInfo carInfo = carInfoService.getById(comment.getCarInfoId());
-            BeanUtils.copyProperties(comment,commentVO);
-            commentVO.setUserName(user.getUsername());
-            commentVO.setCarName(carInfo.getName());
+            BeanUtils.copyProperties(comment, commentVO);
+            if (user != null) {
+                commentVO.setUserName(user.getUsername());
+            }
+            if (carInfo != null) {
+                commentVO.setCarName(carInfo.getName());
+            }
             commentVOS.add(commentVO);
         }
-        commentVOS = filterByNonNullFields(commentVOS, query);
-        commentVOS.sort((o1, o2) -> o2.getId().compareTo(o1.getId()));
         return Result.success(commentVOS);
     }
 

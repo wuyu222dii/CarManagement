@@ -9,6 +9,7 @@ import com.deepoove.poi.data.RowRenderData;
 import com.deepoove.poi.data.Rows;
 import com.deepoove.poi.data.TableRenderData;
 import com.deepoove.poi.data.Tables;
+import com.wfit.carmanagement.annotate.RequireAdmin;
 import com.wfit.carmanagement.domain.Result;
 import com.wfit.carmanagement.domain.TokenThreadLocal;
 import com.wfit.carmanagement.domain.pojo.*;
@@ -26,7 +27,7 @@ import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-import static com.wfit.carmanagement.utils.FilterUtils.filterByNonNullFields;
+import static com.wfit.carmanagement.utils.QueryHelper.buildWrapper;
 
 @RestController
 @RequestMapping("/orderInfo")
@@ -56,29 +57,40 @@ public class OrderInfoController {
     @Autowired
     private SubsidyService subsidyService;
 
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private OrderApplicationService orderApplicationService;
+
     @Value("${file.upload.docxpath}")
     private String uploadPath;
 
+    @RequireAdmin
     @PostMapping
     public Result add(@RequestBody OrderInfo orderInfo) {
         return Result.success(orderInfoService.save(orderInfo));
     }
 
+    @RequireAdmin
     @PutMapping
     public Result update(@RequestBody OrderInfo orderInfo) {
         return Result.success(orderInfoService.updateById(orderInfo));
     }
 
+    @RequireAdmin
     @DeleteMapping("/{id}")
     public Result delete(@PathVariable("id") Long id) {
         return Result.success(orderInfoService.removeById(id));
     }
 
+    @RequireAdmin
     @GetMapping("/{id}")
     public Result queryUserById(@PathVariable("id") Long id) {
         return Result.success(orderInfoService.getById(id));
     }
 
+    @RequireAdmin
     @GetMapping("/list")
     public Result queryUser() {
         List<OrderInfo> list = orderInfoService.list();
@@ -86,48 +98,18 @@ public class OrderInfoController {
         return Result.success(list);
     }
 
+    @RequireAdmin
     @PostMapping("/query")
     public Result query(@RequestBody OrderInfo orderInfo){
-        List<OrderInfo> list = filterByNonNullFields(orderInfoService.list(), orderInfo);
+        List<OrderInfo> list = orderInfoService.list(buildWrapper(orderInfo, OrderInfo.class));
         list.sort((o1, o2) -> o2.getId().compareTo(o1.getId()));
         return Result.success(list);
     }
 
     @PostMapping("/buy")
     @Transactional
-    public Result buy(@RequestBody BuyVO buyVO){
-        CarInfo carInfo = carInfoService.getById(buyVO.getCarInfoId());
-        Long userId = TokenThreadLocal.getUserId();
-        Order order = new Order();
-        order.setDeposit(buyVO.getDeposit());
-        // 用户信息
-        order.setUserId(userId);
-        // 状态
-        order.setStatus("待支付");
-        // 价格
-        order.setPrice(buyVO.getTotalPrice());
-        // 时间
-        order.setCreateTime(new Date());
-        order.setPayStatus(buyVO.getPayStatus());
-        orderService.save(order);
-
-
-        OrderInfo orderInfo = new OrderInfo();
-        orderInfo.setOrderId(order.getId());
-        orderInfo.setCar(carInfo.getName());
-        orderInfo.setCount(buyVO.getCount());
-        orderInfo.setPrice(carInfo.getPrice());
-        orderInfo.setTotalPrice(buyVO.getTotalPrice());
-        orderInfo.setAddress(buyVO.getAddress());
-        orderInfo.setAccessoryIds(buyVO.getAccessoryIds());
-        orderInfo.setInsuranceIds(buyVO.getInsuranceIds());
-        orderInfo.setNecessaryIds(buyVO.getNecessaryIds());
-        orderInfo.setContractInfo(buyVO.getContractInfo());
-        orderInfo.setCarInfoId(buyVO.getCarInfoId());
-        orderInfoService.save(orderInfo);
-
-
-        //修改库存
+    public Result buy(@RequestBody BuyVO buyVO) {
+        orderApplicationService.buy(buyVO, TokenThreadLocal.getUserId());
         return Result.success("下单成功");
     }
 
@@ -176,8 +158,10 @@ public class OrderInfoController {
             CarInfo carInfo = carInfoService.getById(buyVO.getCarInfoId());
 
             List<Subsidy> subsidies = subsidyService.list();
+            User user = userService.getById(TokenThreadLocal.getUserId());
+            String userName = user != null && user.getName() != null ? user.getName() : "客户";
             Map<String,Object> map = new HashMap<>();
-            map.put("userName", "测试");
+            map.put("userName", userName);
             map.put("subsidy", subsidies.isEmpty() ? 0 : subsidies.get(0).getMoney());
             map.put("car",carInfo.getName());
             map.put("total_price",buyVO.getTotalPrice());
