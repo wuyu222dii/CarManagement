@@ -1,0 +1,30 @@
+server:
+  servlet:
+    context-path: /api
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/car_sql?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: Wuyujian
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.wfit.carmanagement.domain.pojo
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+file:
+  upload:
+#    path: "E:/Final_dissertation/CarManagementSystem/vue-admin/public/"/
+#    path: "C:/Users/M00024693/Desktop/CarManagementSystem/vue-admin/public/"
+#    path: "/Users/harry/Documents/dissertation/CarManagementSystem/vue-admin/public/"
+#    path: "F:/workspace/Hhm/CarManagementSystem/vue-admin/public/"
+#    docxpath: "F:/workspace/Hhm/CarManagementSystem/client/contract/"
+    path: "/Users/harry/Desktop/CarManagement/CarManagementSystem/vue-admin/public/"
+    docxpath: "/Users/harry/Desktop/CarManagement/CarManagementSystem/client/contract/"
